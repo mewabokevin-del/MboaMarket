@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Administration</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap">
+<style>
+/* Mboa Market : boutique + admin. Vert profond, jaune soleil, rouge en touche. */
+:root{
+  --bg:#f5f7f3; --panel:#ffffff; --ink:#14201a; --muted:#5a6a60; --line:#dde5de;
+  --brand:#0b6b43; --brand-ink:#ffffff; --gold:#f2b705; --red:#d6362b; --soft:#e8f3ec;
+  --shadow:0 6px 24px rgba(11,60,38,.10);
+  --head:"Sora","Segoe UI",system-ui,sans-serif; --body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b130f; --panel:#13201a; --ink:#e8f0ea; --muted:#9bb0a3; --line:#22332a;
+    --brand:#2fb877; --brand-ink:#04180e; --soft:#16281f; --shadow:0 6px 24px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b130f; --panel:#13201a; --ink:#e8f0ea; --muted:#9bb0a3; --line:#22332a;
+  --brand:#2fb877; --brand-ink:#04180e; --soft:#16281f; --shadow:0 6px 24px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1160px;margin:0 auto}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+a{color:var(--brand)}
+img{max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* En-tête */
+.top{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0}
+.brand img{width:44px;height:44px;border-radius:12px;flex:none}
+.brand b{font:800 1.25rem var(--head);letter-spacing:-.01em}
+.brand b i{font-style:normal;color:var(--gold)}
+.top .grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 18px;
+  background:var(--brand);color:var(--brand-ink);font-weight:700;text-decoration:none;cursor:pointer;
+  transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn.wa{background:#1fa855;color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.sm{padding:7px 12px;font-size:.88rem;border-radius:10px}
+
+/* Bandeau */
+.hero{background:linear-gradient(135deg,var(--brand),#094d31 70%);color:#fff;border-radius:22px;padding:34px 26px;margin-top:6px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:var(--gold);opacity:.9}
+.hero::before{content:"";position:absolute;right:90px;bottom:-70px;width:130px;height:130px;border-radius:50%;background:var(--red);opacity:.85}
+.hero > *{position:relative;z-index:1}
+.hero h1{font-size:clamp(1.6rem,5vw,2.5rem);max-width:15em}
+.hero p{margin:10px 0 18px;opacity:.92;max-width:34em}
+.search{display:flex;gap:8px;max-width:520px}
+.search input{flex:1;min-width:0;border:0;border-radius:12px;padding:12px 14px;background:#fff;color:#14201a}
+
+/* Filtres */
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;flex:1;min-width:0;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 15px;cursor:pointer;font-weight:600;font-size:.92rem}
+.chip small{color:var(--muted);font-weight:500;margin-left:4px}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.8}
+select.pick{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 12px}
+
+/* Grille */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;padding-bottom:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;
+  text-align:left;padding:0;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card .ph{aspect-ratio:4/3;background:var(--soft);position:relative}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:10px;top:10px;background:var(--gold);color:#241a00;font-weight:800;font-size:.75rem;border-radius:8px;padding:3px 9px}
+.tag.sold{background:var(--red);color:#fff}
+.card .in{padding:12px 14px 15px;display:grid;gap:4px}
+.card .cat{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.card h3{font-size:1rem;font-weight:700}
+.price{font:800 1.12rem var(--head);color:var(--brand)}
+.price s{font:500 .85rem var(--body);color:var(--muted);margin-left:6px}
+.empty{padding:50px 10px;text-align:center;color:var(--muted)}
+.card.soldout .ph img{filter:grayscale(.8);opacity:.7}
+
+/* Fiche produit */
+dialog{border:0;border-radius:20px;padding:0;max-width:880px;width:calc(100% - 24px);background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(5,15,10,.62);backdrop-filter:blur(3px)}
+.pd{display:grid;grid-template-columns:1.1fr 1fr;gap:0}
+@media (max-width:720px){.pd{grid-template-columns:1fr}}
+.pd .gal{background:var(--soft);padding:14px;display:grid;gap:10px;align-content:start}
+.pd .main{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--soft)}
+.pd .main img{width:100%;height:100%;object-fit:contain;display:block}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs button{width:62px;height:50px;border-radius:8px;border:2px solid transparent;padding:0;overflow:hidden;cursor:pointer;background:none}
+.thumbs button[aria-current="true"]{border-color:var(--brand)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.pd .txt{padding:22px;display:grid;gap:12px;align-content:start;position:relative}
+.pd .x{position:absolute;right:12px;top:10px;border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1.2rem}
+.pd h2{font-size:1.35rem;padding-right:40px}
+.pd .big{font:800 1.6rem var(--head);color:var(--brand)}
+.pd ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:.95rem}
+.pd li{padding:7px 10px;background:var(--soft);border-radius:8px}
+.pd p{margin:0;color:var(--muted);font-size:.95rem}
+
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:.92rem;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+
+/* Admin */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:700}
+.tabs button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.panel h2{font-size:1.1rem;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+label.f{display:grid;gap:5px;font-size:.88rem;font-weight:600;color:var(--muted);min-width:0}
+.f input,.f select,.f textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;width:100%;min-width:0;color:var(--ink);font-weight:400}
+.f textarea{min-height:110px;resize:vertical}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.form .full{grid-column:1/-1}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+@media (max-width:560px){.item{grid-template-columns:56px 1fr}.item .acts{grid-column:1/-1}}
+.item .th{width:64px;height:52px;border-radius:8px;overflow:hidden;background:var(--soft)}
+.item .th img{width:100%;height:100%;object-fit:cover;display:block}
+.item b{display:block}.item small{color:var(--muted)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.imgs{display:flex;gap:8px;flex-wrap:wrap}
+.imgs .im{position:relative;width:88px;height:70px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.imgs .im img{width:100%;height:100%;object-fit:cover;display:block}
+.imgs .im button{position:absolute;right:3px;top:3px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;line-height:1}
+.note{font-size:.86rem;color:var(--muted);margin:8px 0 0}
+.msg{margin-top:10px;font-size:.92rem;font-weight:600}
+.msg.ok{color:var(--brand)}.msg.err{color:var(--red)}
+.banner{background:#fff6d6;color:#4a3800;border:1px solid #f0d46a;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.92rem}
+:root[data-theme="dark"] .banner{background:#3a2f08;color:#ffe9a0;border-color:#6b560f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .banner{background:#3a2f08;color:#ffe9a0;border-color:#6b560f}}
+.gate{max-width:420px;margin:12vh auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:560px){.chips{flex:1 1 100%}}
+
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* Fonctions partagées par la boutique et l'admin */
+window.MM = {
+  async load() {
+    const r = await fetch('products.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  },
+  money(n, cur) {
+    const v = Number(n);
+    return (isFinite(v) ? new Intl.NumberFormat('fr-FR').format(Math.round(v)) : '—') + '\u00a0' + (cur || 'FCFA');
+  },
+  /* n'accepte que des images embarquées, du dossier du site ou en https */
+  safeImg(s) {
+    return typeof s === 'string' && /^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$|images\/[\w./-]+$|https:\/\/\S+$)/.test(s) ? s : '';
+  },
+  /* image de remplacement quand l'article n'a pas de photo */
+  ph(label, seed) {
+    let n = 0; for (const c of String(seed || label)) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+    const hue = 120 + (n % 60), ch = (String(label || '?').trim()[0] || '?').toUpperCase().replace(/[<>&"']/g, '?');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},45%,38%)"/><stop offset="1" stop-color="hsl(${hue + 25},50%,22%)"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><circle cx="330" cy="60" r="46" fill="#f2b705" opacity=".85"/><text x="200" y="185" font-family="Arial,sans-serif" font-size="130" font-weight="800" text-anchor="middle" fill="#fff" opacity=".9">${ch}</text></svg>`;
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  },
+  wa(num, text) {
+    return 'https://wa.me/' + String(num || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(text);
+  },
+  h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'class') e.className = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) e.setAttribute(k, v);
+    }
+    for (const c of kids.flat()) {
+      if (c == null || c === false) continue;
+      e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    }
+    return e;
+  }
+};
+
+</script>
+<script>
+(function () {
+  const { h, money, safeImg, ph } = MM;
+  const app = document.getElementById('app');
+  const LS = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  let D = null, tab = 'articles', filter = 'all', msg = {};
+
+  async function sha(s) {
+    if (window.crypto && crypto.subtle) {
+      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mm:' + s));
+      return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+    let n = 5381; for (const c of 'mm:' + s) n = ((n << 5) + n + c.charCodeAt(0)) >>> 0; return 'x' + n;
+  }
+
+  /* ---------- accès par mot de passe ---------- */
+  function gate() {
+    const has = !!LS.get('mm_pw');
+    const pw = h('input', { type: 'password', id: 'pw', autocomplete: has ? 'current-password' : 'new-password' });
+    const pw2 = h('input', { type: 'password', id: 'pw2', autocomplete: 'new-password' });
+    const err = h('div', { class: 'msg err' });
+    const form = h('form', { class: 'panel gate', onsubmit: async (e) => {
+      e.preventDefault();
+      const v = pw.value;
+      if (has) {
+        if (await sha(v) === LS.get('mm_pw')) { sessionStorage.setItem('mm_ok', '1'); start(); } else err.textContent = 'Mot de passe incorrect.';
+      } else {
+        if (v.length < 6) { err.textContent = 'Au moins 6 caractères.'; return; }
+        if (v !== pw2.value) { err.textContent = 'Les deux mots de passe sont différents.'; return; }
+        LS.set('mm_pw', await sha(v)); sessionStorage.setItem('mm_ok', '1'); start();
+      }
+    } },
+      h('div', { class: 'row', style: 'margin-bottom:14px' }, h('img', { src: 'logo.svg', alt: '', width: 40, height: 40 }), h('h2', { style: 'margin:0' }, has ? 'Espace vendeur' : 'Créez votre mot de passe')),
+      h('label', { class: 'f', for: 'pw' }, 'Mot de passe', pw),
+      has ? null : h('label', { class: 'f', for: 'pw2', style: 'margin-top:10px' }, 'Confirmer', pw2),
+      h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn', type: 'submit' }, has ? 'Entrer' : 'Enregistrer et entrer')),
+      err,
+      h('p', { class: 'note' }, 'Ce mot de passe verrouille cet écran sur cet appareil. Vos articles ne sont publiés que par vous, avec votre accès GitLab.'));
+    app.replaceChildren(form);
+  }
+
+  /* ---------- données : brouillon local ou catalogue publié ---------- */
+  async function start() {
+    let base = null;
+    try { base = await MM.load(); } catch (e) { msg.load = 'Catalogue publié introuvable (normal en local) : ouverture d\'un catalogue vide.'; }
+    const draft = LS.get('mm_draft');
+    if (draft) { try { D = JSON.parse(draft); } catch (e) { D = null; } }
+    if (!D) D = base || { settings: { name: 'Ma boutique', tagline: '', whatsapp: '', email: '', city: '', currency: 'FCFA' }, categories: [{ id: 'autres', name: 'Autres' }], products: [] };
+    D.settings = D.settings || {}; D.categories = D.categories || []; D.products = D.products || [];
+    draw();
+  }
+  function save(note) {
+    const ok = LS.set('mm_draft', JSON.stringify(D));
+    msg.save = ok ? (note || '') : 'Mémoire du navigateur pleine : téléchargez le fichier maintenant.';
+    draw();
+  }
+  const catName = (id) => (D.categories.find(c => c.id === id) || {}).name || '—';
+  const slug = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cat' + Date.now().toString(36);
+  const json = () => JSON.stringify(D, null, 1);
+
+  /* ---------- écran principal ---------- */
+  function draw() {
+    const nSample = D.products.filter(p => p.sample).length;
+    const tabs = [['articles', 'Articles'], ['categories', 'Catégories'], ['reglages', 'Réglages'], ['publier', 'Publier']];
+    app.replaceChildren(
+      h('header', { class: 'top' },
+        h('a', { class: 'brand', href: './' }, h('img', { src: 'logo.svg', alt: '', width: 44, height: 44 }), h('b', {}, 'Espace vendeur')),
+        h('span', { class: 'grow' }),
+        h('a', { class: 'btn ghost sm', href: './', target: '_blank' }, 'Voir la boutique'),
+        h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { sessionStorage.removeItem('mm_ok'); gate(); } }, 'Verrouiller')),
+      msg.load ? h('div', { class: 'banner' }, msg.load) : null,
+      LS.get('mm_draft') ? h('div', { class: 'banner' }, 'Modifications non publiées sur cet appareil. Allez dans « Publier » pour les mettre en ligne.') : null,
+      nSample ? h('div', { class: 'banner' }, nSample + ' article(s) d\'exemple. Supprimez-les avant de publier. ', h('button', { class: 'btn sm', type: 'button', onclick: () => { D.products = D.products.filter(p => !p.sample); save(); } }, 'Supprimer les exemples')) : null,
+      h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([k, l]) => h('button', { role: 'tab', type: 'button', 'aria-selected': String(tab === k), onclick: () => { tab = k; draw(); } }, l))),
+      tab === 'articles' ? viewArticles() : tab === 'categories' ? viewCats() : tab === 'reglages' ? viewSettings() : viewPublish());
+  }
+
+  /* ---------- articles ---------- */
+  function viewArticles() {
+    const list = D.products.filter(p => filter === 'all' || p.cat === filter).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return h('div', {},
+      h('div', { class: 'panel' },
+        h('div', { class: 'row' },
+          h('button', { class: 'btn', type: 'button', onclick: () => editForm(null) }, '+ Ajouter un article'),
+          h('span', { class: 'grow' }),
+          h('select', { class: 'pick', 'aria-label': 'Filtrer', onchange: (e) => { filter = e.target.value; draw(); } },
+            h('option', { value: 'all' }, 'Toutes les catégories'),
+            D.categories.map(c => h('option', { value: c.id, selected: filter === c.id }, c.name)))),
+        msg.save ? h('div', { class: 'msg ok' }, msg.save) : null),
+      h('div', { class: 'panel' },
+        h('h2', {}, list.length + ' article(s)'),
+        h('div', { class: 'list' }, list.length ? list.map(p => h('div', { class: 'item' },
+          h('div', { class: 'th' }, h('img', { src: safeImg((p.images || [])[0]) || ph(p.name, p.id), alt: '' })),
+          h('div', {}, h('b', {}, p.name), h('small', {}, catName(p.cat) + ' · ' + money(p.price, D.settings.currency) + (p.status === 'vendu' ? ' · VENDU' : '') + (p.sample ? ' · exemple' : ''))),
+          h('div', { class: 'acts' },
+            h('button', { class: 'btn ghost sm', type: 'button', onclick: () => editForm(p) }, 'Modifier'),
+            h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { p.status = p.status === 'vendu' ? 'dispo' : 'vendu'; save(); } }, p.status === 'vendu' ? 'Remettre en vente' : 'Marquer vendu'),
+            h('button', { class: 'btn danger sm', type: 'button', onclick: () => { if (confirm('Supprimer « ' + p.name + ' » ?')) { D.products = D.products.filter(x => x !== p); save(); } } }, 'Supprimer'))))
+          : h('div', { class: 'empty' }, 'Aucun article ici. Cliquez sur « Ajouter un article ».'))));
+  }
+
+  function compress(file, max = 900, q = 0.72) {
+    return new Promise((res, rej) => {
+      const img = new Image(), u = URL.createObjectURL(file);
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', q));
+      };
+      img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Image illisible')); };
+      img.src = u;
+    });
+  }
+
+  function editForm(p) {
+    const isNew = !p;
+    const w = Object.assign({ cat: filter !== 'all' ? filter : (D.categories[0] || {}).id, name: '', price: '', oldPrice: '', status: 'dispo', desc: '', images: [] }, p ? JSON.parse(JSON.stringify(p)) : {});
+    const dlg = h('dialog', { style: 'max-width:720px' });
+    const imgBox = h('div', { class: 'imgs' }), err = h('div', { class: 'msg err' });
+    const paint = () => imgBox.replaceChildren(...w.images.map((s, i) => h('div', { class: 'im' }, h('img', { src: s, alt: '' }), h('button', { type: 'button', 'aria-label': 'Retirer la photo', onclick: () => { w.images.splice(i, 1); paint(); } }, '×'))));
+    paint();
+    const f = (id, label, el, cls) => h('label', { class: 'f ' + (cls || ''), for: id }, label, el);
+    const name = h('input', { id: 'f-name', required: true, value: w.name, maxlength: 120 });
+    const cat = h('select', { id: 'f-cat' }, D.categories.map(c => h('option', { value: c.id, selected: c.id === w.cat }, c.name)));
+    const price = h('input', { id: 'f-price', type: 'number', min: 0, step: 'any', required: true, value: w.price, inputmode: 'numeric' });
+    const old = h('input', { id: 'f-old', type: 'number', min: 0, step: 'any', value: w.oldPrice || '', inputmode: 'numeric' });
+    const status = h('select', { id: 'f-status' }, h('option', { value: 'dispo', selected: w.status !== 'vendu' }, 'Disponible'), h('option', { value: 'vendu', selected: w.status === 'vendu' }, 'Vendu'));
+    const desc = h('textarea', { id: 'f-desc', maxlength: 2000, placeholder: 'Une caractéristique par ligne.\nExemple :\nAnnée : 2018\nKilométrage : 80 000 km' }, w.desc);
+    const file = h('input', { id: 'f-file', type: 'file', accept: 'image/*', multiple: true, onchange: async (e) => {
+      err.textContent = '';
+      for (const fl of [...e.target.files]) {
+        if (w.images.length >= 4) { err.textContent = '4 photos maximum par article.'; break; }
+        try { w.images.push(await compress(fl)); } catch (x) { err.textContent = 'Une photo n\'a pas pu être lue.'; }
+      }
+      e.target.value = ''; paint();
+    } });
+    dlg.append(h('form', { style: 'padding:20px', method: 'dialog', onsubmit: (e) => {
+      e.preventDefault();
+      const pr = Number(price.value);
+      if (!name.value.trim() || !isFinite(pr) || pr < 0 || price.value === '') { err.textContent = 'Nom et prix sont obligatoires.'; return; }
+      const rec = p || { id: 'p' + Date.now().toString(36), createdAt: Date.now() };
+      Object.assign(rec, { cat: cat.value, name: name.value.trim(), price: pr, oldPrice: old.value ? Number(old.value) : null, status: status.value, desc: desc.value.trim(), images: w.images });
+      delete rec.sample;
+      if (isNew) D.products.push(rec);
+      dlg.close(); save('Article enregistré sur cet appareil. Pensez à publier.');
+    } },
+      h('h2', { style: 'margin-bottom:14px' }, isNew ? 'Nouvel article' : 'Modifier l\'article'),
+      h('div', { class: 'form' },
+        f('f-name', 'Nom de l\'article', name, 'full'), f('f-cat', 'Catégorie', cat), f('f-status', 'État', status),
+        f('f-price', 'Prix (' + (D.settings.currency || 'FCFA') + ')', price), f('f-old', 'Ancien prix barré (facultatif)', old),
+        f('f-desc', 'Description et caractéristiques', desc, 'full'),
+        h('div', { class: 'full' }, h('div', { style: 'font-size:.88rem;font-weight:600;color:var(--muted);margin-bottom:6px' }, 'Photos (4 maximum, réduites automatiquement)'), imgBox, h('div', { style: 'margin-top:8px' }, file))),
+      err,
+      h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn', type: 'submit' }, 'Enregistrer'), h('button', { class: 'btn ghost', type: 'button', onclick: () => dlg.close() }, 'Annuler'))));
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg); dlg.showModal();
+  }
+
+  /* ---------- catégories ---------- */
+  function viewCats() {
+    const n = h('input', { id: 'newcat', placeholder: 'Ex. : Ordinateurs, Vêtements, Pièces auto…', maxlength: 40 });
+    const add = () => { const v = n.value.trim(); if (!v) return; let id = slug(v); while (D.categories.some(c => c.id === id)) id += '-2'; D.categories.push({ id, name: v }); save(); };
+    return h('div', { class: 'panel' }, h('h2', {}, 'Catégories de la boutique'),
+      h('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); add(); } }, h('label', { class: 'f grow', for: 'newcat' }, 'Nouvelle catégorie', n), h('button', { class: 'btn', type: 'submit', style: 'align-self:flex-end' }, 'Ajouter')),
+      h('div', { class: 'list', style: 'margin-top:14px' }, D.categories.map(c => {
+        const count = D.products.filter(p => p.cat === c.id).length;
+        return h('div', { class: 'item', style: 'grid-template-columns:1fr auto' },
+          h('div', {}, h('b', {}, c.name), h('small', {}, count + ' article(s)')),
+          h('div', { class: 'acts' },
+            h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { const v = prompt('Nouveau nom de la catégorie', c.name); if (v && v.trim()) { c.name = v.trim(); save(); } } }, 'Renommer'),
+            h('button', { class: 'btn danger sm', type: 'button', disabled: count > 0 || null, title: count ? 'Déplacez ou supprimez d\'abord ses articles' : '', onclick: () => { if (confirm('Supprimer la catégorie « ' + c.name + ' » ?')) { D.categories = D.categories.filter(x => x !== c); save(); } } }, 'Supprimer')));
+      })));
+  }
+
+  /* ---------- réglages ---------- */
+  function viewSettings() {
+    const S = D.settings, fields = [['name', 'Nom de la boutique'], ['tagline', 'Slogan'], ['whatsapp', 'Numéro WhatsApp (format international, ex. 237677123456)'], ['email', 'E-mail (facultatif)'], ['city', 'Ville / pays'], ['currency', 'Devise affichée']];
+    const inputs = fields.map(([k, l]) => [k, h('input', { id: 's-' + k, value: S[k] || '', inputmode: k === 'whatsapp' ? 'tel' : null })]);
+    return h('form', { class: 'panel', onsubmit: (e) => { e.preventDefault(); inputs.forEach(([k, i]) => { S[k] = i.value.trim(); }); S.whatsapp = String(S.whatsapp).replace(/\D/g, ''); save('Réglages enregistrés. Pensez à publier.'); } },
+      h('h2', {}, 'Réglages de la boutique'),
+      h('div', { class: 'form' }, fields.map(([k, l], i) => h('label', { class: 'f', for: 's-' + k }, l, inputs[i][1]))),
+      h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn', type: 'submit' }, 'Enregistrer')),
+      msg.save ? h('div', { class: 'msg ok' }, msg.save) : null);
+  }
+
+  /* ---------- publication ---------- */
+  function viewPublish() {
+    const g = (k, d) => LS.get('mm_gl_' + k) || d;
+    const host = h('input', { id: 'g-host', value: g('host', 'https://gitlab.com') });
+    const proj = h('input', { id: 'g-proj', value: g('proj', ''), placeholder: 'ex. moncompte/mboa-market ou 12345678' });
+    const branch = h('input', { id: 'g-branch', value: g('branch', 'main') });
+    const token = h('input', { id: 'g-token', type: 'password', value: g('token', ''), autocomplete: 'off', placeholder: 'glpat-…' });
+    const out = h('div', { class: 'msg' + (msg.pub ? ' ok' : '') }, msg.pub || ''); msg.pub = '';
+    const size = new Blob([json()]).size;
+    const say = (t, ok) => { out.textContent = t; out.className = 'msg ' + (ok ? 'ok' : 'err'); };
+    const publish = async () => {
+      const cfg = { host: host.value.trim().replace(/\/$/, ''), proj: proj.value.trim(), branch: branch.value.trim() || 'main', token: token.value.trim() };
+      if (!cfg.proj || !cfg.token) { say('Renseignez le projet et le jeton GitLab.', false); return; }
+      if (!/^https:\/\//.test(cfg.host)) { say('L\'adresse GitLab doit commencer par https://', false); return; }
+      Object.entries(cfg).forEach(([k, v]) => LS.set('mm_gl_' + k, v));
+      say('Publication en cours…', true);
+      const url = cfg.host + '/api/v4/projects/' + encodeURIComponent(cfg.proj) + '/repository/files/' + encodeURIComponent('products.json');
+      const body = JSON.stringify({ branch: cfg.branch, content: json(), commit_message: 'Mise à jour du catalogue (' + new Date().toLocaleString('fr-FR') + ')' });
+      const hd = { 'PRIVATE-TOKEN': cfg.token, 'Content-Type': 'application/json' };
+      try {
+        let r = await fetch(url, { method: 'PUT', headers: hd, body });
+        if (r.status === 400 || r.status === 404) { const r2 = await fetch(url, { method: 'POST', headers: hd, body }); if (r2.ok || r.status === 404) r = r2; }
+        if (r.ok) { LS.del('mm_draft'); msg.pub = 'Publié. Le site se met à jour dans environ une minute.'; draw(); return; }
+        const j = await r.json().catch(() => ({}));
+        say('GitLab a refusé (' + r.status + ') : ' + (j.message || j.error || 'vérifiez le projet, la branche et le jeton') + '.', false);
+      } catch (e) { say('Impossible de joindre GitLab depuis le navigateur. Utilisez le téléchargement du fichier ci-dessous.', false); }
+    };
+    return h('div', {},
+      h('div', { class: 'panel' }, h('h2', {}, 'Option A : publier en un clic sur GitLab'),
+        h('div', { class: 'form' },
+          h('label', { class: 'f', for: 'g-host' }, 'Adresse GitLab', host), h('label', { class: 'f', for: 'g-proj' }, 'Projet (chemin ou numéro)', proj),
+          h('label', { class: 'f', for: 'g-branch' }, 'Branche', branch), h('label', { class: 'f', for: 'g-token' }, 'Jeton d\'accès (portée api)', token)),
+        h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'btn', type: 'button', onclick: publish }, 'Publier maintenant')),
+        out,
+        h('p', { class: 'note' }, 'Le jeton reste uniquement dans ce navigateur. Créez-le dans GitLab : Paramètres du projet, Jetons d\'accès, rôle Developer, portée « api ». Ne le partagez jamais.')),
+      h('div', { class: 'panel' }, h('h2', {}, 'Option B : télécharger le fichier et le déposer vous-même'),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn ghost', type: 'button', onclick: () => { const a = h('a', { href: URL.createObjectURL(new Blob([json()], { type: 'application/json' })), download: 'products.json' }); document.body.append(a); a.click(); a.remove(); } }, 'Télécharger products.json'),
+          h('label', { class: 'btn ghost', for: 'imp', style: 'cursor:pointer' }, 'Importer un fichier'),
+          h('input', { id: 'imp', type: 'file', accept: 'application/json', hidden: true, onchange: async (e) => { try { const j = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(j.products)) throw 0; D = j; save('Fichier importé.'); } catch (x) { say('Fichier invalide.', false); } } })),
+        h('p', { class: 'note' }, 'Remplacez ensuite products.json dans votre projet GitLab (taille actuelle : ' + (size / 1024).toFixed(0) + ' Ko). ' + (size > 4e6 ? 'Le fichier devient lourd : réduisez le nombre de photos.' : ''))),
+      h('div', { class: 'panel' }, h('h2', {}, 'Repartir du catalogue publié'),
+        h('button', { class: 'btn danger sm', type: 'button', onclick: () => { if (confirm('Abandonner les modifications non publiées de cet appareil ?')) { LS.del('mm_draft'); D = null; start(); } } }, 'Abandonner mon brouillon')));
+  }
+
+  if (sessionStorage.getItem('mm_ok') === '1' && LS.get('mm_pw')) start(); else gate();
+})();
+</script>
+</body>
+</html>
