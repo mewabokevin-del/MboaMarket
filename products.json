@@ -1,0 +1,23 @@
+{
+  "settings": {
+    "name": "Mboa Market",
+    "tagline": "Véhicules, téléphones et bien plus, au meilleur prix",
+    "whatsapp": "237600000000",
+    "email": "",
+    "city": "Douala, Cameroun",
+    "currency": "FCFA"
+  },
+  "categories": [
+    {"id": "voitures", "name": "Voitures"},
+    {"id": "motos", "name": "Motos"},
+    {"id": "telephones", "name": "Téléphones"},
+    {"id": "electronique", "name": "Électronique"},
+    {"id": "autres", "name": "Autres"}
+  ],
+  "products": [
+    {"id": "ex1", "cat": "voitures", "name": "Berline 4 portes, boîte automatique", "price": 4500000, "oldPrice": 4900000, "status": "dispo", "sample": true, "images": [], "desc": "Année : 2015\nKilométrage : 98 000 km\nCarburant : essence\nClimatisation, vitres électriques", "createdAt": 1766000000000},
+    {"id": "ex2", "cat": "motos", "name": "Moto 125 cc, très bon état", "price": 650000, "oldPrice": null, "status": "dispo", "sample": true, "images": [], "desc": "Année : 2022\nCylindrée : 125 cc\nPapiers à jour", "createdAt": 1766000100000},
+    {"id": "ex3", "cat": "telephones", "name": "Smartphone 128 Go, double SIM", "price": 185000, "oldPrice": null, "status": "dispo", "sample": true, "images": [], "desc": "Stockage : 128 Go\nÉcran : 6,4 pouces\nNeuf, garanti 12 mois", "createdAt": 1766000200000},
+    {"id": "ex4", "cat": "electronique", "name": "Téléviseur 43 pouces Full HD", "price": 140000, "oldPrice": 160000, "status": "dispo", "sample": true, "images": [], "desc": "Taille : 43 pouces\nRésolution : Full HD\nTélécommande incluse", "createdAt": 1766000300000}
+  ]
+}
