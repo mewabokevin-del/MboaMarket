@@ -234,7 +234,7 @@ window.MM = {
       has ? null : h('label', { class: 'f', for: 'pw2', style: 'margin-top:10px' }, 'Confirmer', pw2),
       h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn', type: 'submit' }, has ? 'Entrer' : 'Enregistrer et entrer')),
       err,
-      h('p', { class: 'note' }, 'Ce mot de passe verrouille cet écran sur cet appareil. Vos articles ne sont publiés que par vous, avec votre accès GitLab.'));
+      h('p', { class: 'note' }, 'Ce mot de passe verrouille cet écran sur cet appareil. Vos articles ne sont publiés que par vous, avec votre jeton GitHub.'));
     app.replaceChildren(form);
   }
 
@@ -385,45 +385,48 @@ window.MM = {
 
   /* ---------- publication ---------- */
   function viewPublish() {
-    const g = (k, d) => LS.get('mm_gl_' + k) || d;
-    const host = h('input', { id: 'g-host', value: g('host', 'https://gitlab.com') });
-    const proj = h('input', { id: 'g-proj', value: g('proj', ''), placeholder: 'ex. moncompte/mboa-market ou 12345678' });
-    const branch = h('input', { id: 'g-branch', value: g('branch', 'main') });
-    const token = h('input', { id: 'g-token', type: 'password', value: g('token', ''), autocomplete: 'off', placeholder: 'glpat-…' });
+    const g = (k, d) => LS.get('mm_gh_' + k) || d;
+    const proj = h('input', { id: 'g-proj', value: g('proj', 'mewabokevin-del/MboaMarket'), placeholder: 'ex. moncompte/MboaMarket', autocapitalize: 'off', autocorrect: 'off' });
+    const branch = h('input', { id: 'g-branch', value: g('branch', 'main'), autocapitalize: 'off' });
+    const token = h('input', { id: 'g-token', type: 'password', value: g('token', ''), autocomplete: 'off', placeholder: 'github_pat_…' });
     const out = h('div', { class: 'msg' + (msg.pub ? ' ok' : '') }, msg.pub || ''); msg.pub = '';
     const size = new Blob([json()]).size;
     const say = (t, ok) => { out.textContent = t; out.className = 'msg ' + (ok ? 'ok' : 'err'); };
+    const b64 = (str) => { const by = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(bin); };
     const publish = async () => {
-      const cfg = { host: host.value.trim().replace(/\/$/, ''), proj: proj.value.trim(), branch: branch.value.trim() || 'main', token: token.value.trim() };
-      if (!cfg.proj || !cfg.token) { say('Renseignez le projet et le jeton GitLab.', false); return; }
-      if (!/^https:\/\//.test(cfg.host)) { say('L\'adresse GitLab doit commencer par https://', false); return; }
-      Object.entries(cfg).forEach(([k, v]) => LS.set('mm_gl_' + k, v));
+      const cfg = { proj: proj.value.trim(), branch: branch.value.trim() || 'main', token: token.value.trim() };
+      if (!/^[\w.-]+\/[\w.-]+$/.test(cfg.proj) || !cfg.token) { say('Renseignez le dépôt (compte/nom) et le jeton GitHub.', false); return; }
+      Object.entries(cfg).forEach(([k, v]) => LS.set('mm_gh_' + k, v));
       say('Publication en cours…', true);
-      const url = cfg.host + '/api/v4/projects/' + encodeURIComponent(cfg.proj) + '/repository/files/' + encodeURIComponent('products.json');
-      const body = JSON.stringify({ branch: cfg.branch, content: json(), commit_message: 'Mise à jour du catalogue (' + new Date().toLocaleString('fr-FR') + ')' });
-      const hd = { 'PRIVATE-TOKEN': cfg.token, 'Content-Type': 'application/json' };
+      const url = 'https://api.github.com/repos/' + cfg.proj + '/contents/products.json';
+      const hd = { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
       try {
-        let r = await fetch(url, { method: 'PUT', headers: hd, body });
-        if (r.status === 400 || r.status === 404) { const r2 = await fetch(url, { method: 'POST', headers: hd, body }); if (r2.ok || r.status === 404) r = r2; }
-        if (r.ok) { LS.del('mm_draft'); msg.pub = 'Publié. Le site se met à jour dans environ une minute.'; draw(); return; }
+        let sha;
+        const r0 = await fetch(url + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now(), { headers: hd, cache: 'no-store' });
+        if (r0.ok) { sha = (await r0.json()).sha; }
+        else if (r0.status !== 404) { const j0 = await r0.json().catch(() => ({})); say('GitHub a refusé (' + r0.status + ') : ' + (j0.message || 'vérifiez le dépôt et le jeton') + '.', false); return; }
+        const body = { message: 'Mise à jour du catalogue (' + new Date().toLocaleString('fr-FR') + ')', content: b64(json()), branch: cfg.branch };
+        if (sha) body.sha = sha;
+        const r = await fetch(url, { method: 'PUT', headers: hd, body: JSON.stringify(body) });
+        if (r.ok) { LS.del('mm_draft'); msg.pub = 'Publié. La boutique se met à jour dans 1 à 2 minutes.'; draw(); return; }
         const j = await r.json().catch(() => ({}));
-        say('GitLab a refusé (' + r.status + ') : ' + (j.message || j.error || 'vérifiez le projet, la branche et le jeton') + '.', false);
-      } catch (e) { say('Impossible de joindre GitLab depuis le navigateur. Utilisez le téléchargement du fichier ci-dessous.', false); }
+        say('GitHub a refusé (' + r.status + ') : ' + (j.message || 'vérifiez le dépôt, la branche et le jeton') + '.', false);
+      } catch (e) { say('Impossible de joindre GitHub. Vérifiez votre connexion, ou utilisez le téléchargement du fichier ci-dessous.', false); }
     };
     return h('div', {},
-      h('div', { class: 'panel' }, h('h2', {}, 'Option A : publier en un clic sur GitLab'),
+      h('div', { class: 'panel' }, h('h2', {}, 'Option A : publier en un clic sur GitHub'),
         h('div', { class: 'form' },
-          h('label', { class: 'f', for: 'g-host' }, 'Adresse GitLab', host), h('label', { class: 'f', for: 'g-proj' }, 'Projet (chemin ou numéro)', proj),
-          h('label', { class: 'f', for: 'g-branch' }, 'Branche', branch), h('label', { class: 'f', for: 'g-token' }, 'Jeton d\'accès (portée api)', token)),
+          h('label', { class: 'f', for: 'g-proj' }, 'Dépôt (compte/nom)', proj),
+          h('label', { class: 'f', for: 'g-branch' }, 'Branche', branch), h('label', { class: 'f', for: 'g-token' }, 'Jeton d\'accès GitHub', token)),
         h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'btn', type: 'button', onclick: publish }, 'Publier maintenant')),
         out,
-        h('p', { class: 'note' }, 'Le jeton reste uniquement dans ce navigateur. Créez-le dans GitLab : Paramètres du projet, Jetons d\'accès, rôle Developer, portée « api ». Ne le partagez jamais.')),
+        h('p', { class: 'note' }, 'Le jeton reste uniquement dans ce navigateur. Créez-le dans GitHub : Settings, Developer settings, Personal access tokens, Fine-grained tokens. Limitez-le au dépôt MboaMarket, avec « Contents : Read and write ». Ne le partagez jamais.')),
       h('div', { class: 'panel' }, h('h2', {}, 'Option B : télécharger le fichier et le déposer vous-même'),
         h('div', { class: 'row' },
           h('button', { class: 'btn ghost', type: 'button', onclick: () => { const a = h('a', { href: URL.createObjectURL(new Blob([json()], { type: 'application/json' })), download: 'products.json' }); document.body.append(a); a.click(); a.remove(); } }, 'Télécharger products.json'),
           h('label', { class: 'btn ghost', for: 'imp', style: 'cursor:pointer' }, 'Importer un fichier'),
           h('input', { id: 'imp', type: 'file', accept: 'application/json', hidden: true, onchange: async (e) => { try { const j = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(j.products)) throw 0; D = j; save('Fichier importé.'); } catch (x) { say('Fichier invalide.', false); } } })),
-        h('p', { class: 'note' }, 'Remplacez ensuite products.json dans votre projet GitLab (taille actuelle : ' + (size / 1024).toFixed(0) + ' Ko). ' + (size > 4e6 ? 'Le fichier devient lourd : réduisez le nombre de photos.' : ''))),
+        h('p', { class: 'note' }, 'Remplacez ensuite products.json dans votre dépôt GitHub (taille actuelle : ' + (size / 1024).toFixed(0) + ' Ko). ' + (size > 4e6 ? 'Le fichier devient lourd : réduisez le nombre de photos.' : ''))),
       h('div', { class: 'panel' }, h('h2', {}, 'Repartir du catalogue publié'),
         h('button', { class: 'btn danger sm', type: 'button', onclick: () => { if (confirm('Abandonner les modifications non publiées de cet appareil ?')) { LS.del('mm_draft'); D = null; start(); } } }, 'Abandonner mon brouillon')));
   }
